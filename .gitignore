@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+models/
+weights/
+reports/
+*.pt
+*.pth
+*.safetensors
+*.mp4

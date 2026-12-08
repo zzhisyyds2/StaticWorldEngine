@@ -1,0 +1,170 @@
+{
+  "note": "Manifest excludes itself.",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 93,
+      "sha256": "5b4cd37902ecd4b1a7bc0050331c59054934c5c9b7eb1f34a5c804e91e60fa46"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5585,
+      "sha256": "016d12886427dfc12a5c3bb0f1a041aeed32ad3385d43e93af4cad7e274ecd6b"
+    },
+    {
+      "path": "StaticWorldEngine/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "StaticWorldEngine/benchmarks/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "StaticWorldEngine/benchmarks/bench_lightweight_vae.py",
+      "bytes": 9896,
+      "sha256": "3121e8b19bec225abfe0fc6158e3567894a9d72b7e58314138472a5f0918aecc"
+    },
+    {
+      "path": "StaticWorldEngine/benchmarks/suite.py",
+      "bytes": 11414,
+      "sha256": "11505bb5556916f4c7bb4240780b2aabc371e7c49020960d4b3f4f72d175e696"
+    },
+    {
+      "path": "StaticWorldEngine/core/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "StaticWorldEngine/core/ring_kv_state.py",
+      "bytes": 5962,
+      "sha256": "5ff3447eeccca892e3b47f9919f565060729f7cbd918194163d4b42562ce87ab"
+    },
+    {
+      "path": "StaticWorldEngine/core/static_wan_model.py",
+      "bytes": 17019,
+      "sha256": "2d39b402c57d05c61457f01e057c7a36209aa31b1b1c812f5221cc37fc73a1d5"
+    },
+    {
+      "path": "StaticWorldEngine/engine/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "StaticWorldEngine/engine/runner.py",
+      "bytes": 15893,
+      "sha256": "490494633291025ac688ebb7ac0ba5e681a5c72a435ebe57849c9f62e5d619b5"
+    },
+    {
+      "path": "StaticWorldEngine/kernels/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "StaticWorldEngine/kernels/bench_rowwise_fp8.py",
+      "bytes": 5809,
+      "sha256": "0a9f96e7d560e303af37c7fa829d870a0f35b74a389eb1c4c71538cdb339f8b1"
+    },
+    {
+      "path": "StaticWorldEngine/kernels/fast_vae_decoder.py",
+      "bytes": 21297,
+      "sha256": "1c1d5b1b909d2d6e316961d2fe539c280c0fd8b38a502917247f521803fdc046"
+    },
+    {
+      "path": "StaticWorldEngine/kernels/lightweight_vae.py",
+      "bytes": 11926,
+      "sha256": "97262b628fa69bc6c42f9f81f82bce08fb31a299683b58f13464faa18342be40"
+    },
+    {
+      "path": "StaticWorldEngine/kernels/test_fast_vae.py",
+      "bytes": 30245,
+      "sha256": "1c9ae28fefa27a2eb7a217b01db92781c8206c2844ce45789fc70b8effef7267"
+    },
+    {
+      "path": "StaticWorldEngine/kernels/test_triton_ops.py",
+      "bytes": 25999,
+      "sha256": "a25a32ce894c3651f9ccc2684401ce1f65e6e4c6eed8b7a040ba17d98cbafd2b"
+    },
+    {
+      "path": "StaticWorldEngine/kernels/triton_fp8_quant.py",
+      "bytes": 11476,
+      "sha256": "5c6608b2407cfea723f8e55b35ce532c7309a9753510fa65c736bc03e5342e4d"
+    },
+    {
+      "path": "StaticWorldEngine/kernels/triton_qknorm_rope.py",
+      "bytes": 5010,
+      "sha256": "f20fad1eda8d33f7ccab233d6f3dbafc1a464411e0cc30deeda545406e4c3f0f"
+    },
+    {
+      "path": "StaticWorldEngine/quant/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "StaticWorldEngine/quant/quantizer.py",
+      "bytes": 10237,
+      "sha256": "d91115c4a6ad2ed670a6d8b9109f501667715faa941b9bef46fec9ad84f375a8"
+    },
+    {
+      "path": "StaticWorldEngine/serving/__init__.py",
+      "bytes": 76,
+      "sha256": "30c1378a037f9c50e7633f4ab8076965f6d104878e76fafa61bb066ee3d15887"
+    },
+    {
+      "path": "StaticWorldEngine/serving/app.py",
+      "bytes": 31150,
+      "sha256": "1d73ba222acd5679efa147604bfc4dde03252075d1d70449e0b5cb6d89fe01fa"
+    },
+    {
+      "path": "StaticWorldEngine/serving/static/index.html",
+      "bytes": 23517,
+      "sha256": "544fdd2ae188f570a7609b59b9bd98ebcd2bc0fc7103c9eb6a5daf0152437a49"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "bytes": 1447,
+      "sha256": "dad5950f4d2382d8ebcc12fedfa616ad8113b90025fd8bd99d2ff4a0522449d9"
+    },
+    {
+      "path": "VALIDATION.md",
+      "bytes": 1489,
+      "sha256": "0638e5d14bbbfc3ba566ac7c0a92bd37f2cced2327c4344446dddc88a0307e8e"
+    },
+    {
+      "path": "requirements-gpu.txt",
+      "bytes": 326,
+      "sha256": "5a6f111669c9b646ef3b9f4b657306ea03baceade9d6aa3455b0481b8e8642fb"
+    },
+    {
+      "path": "requirements-mock.txt",
+      "bytes": 94,
+      "sha256": "89dd74f1e105fb23bd5cf108dddaa5c1238daedf07cf2eec2c52d4438831e15e"
+    },
+    {
+      "path": "tests/check_source_integrity.py",
+      "bytes": 2485,
+      "sha256": "bc83be749067b563b239ee448a6b9132c015800bf2b2317ac67aa34a878bf1de"
+    },
+    {
+      "path": "tests/smoke_mock.py",
+      "bytes": 2801,
+      "sha256": "f974cbb72cec7c361cfee28978f8b5096ac5a588e433a920207016d976046697"
+    },
+    {
+      "path": "third_party/Matrix-Game-2-requirements.reference.txt",
+      "bytes": 510,
+      "sha256": "b1d2787977233fa6c645af8af6a5842992e38ac21e7bd9fff7f18ad54664b49b"
+    },
+    {
+      "path": "third_party/Matrix-Game-LICENSE.txt",
+      "bytes": 1118,
+      "sha256": "ee101bfb8d12c8b5085869a2ee37e122ebb062440bfd8adb0e90ab4a111c8fef"
+    },
+    {
+      "path": "third_party/taehv-LICENSE.txt",
+      "bytes": 1073,
+      "sha256": "532f9e394518ffddecd294a517d5b41d79d3d3866c3fb95a6cb0e8bcc02370bf"
+    }
+  ]
+}

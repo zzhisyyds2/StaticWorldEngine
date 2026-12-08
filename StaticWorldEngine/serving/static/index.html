@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StaticWorldEngine — Real-Time World Model Stream</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: rgba(13, 19, 34, 0.86);
+      --panel-solid: #0d1322;
+      --border: rgba(94, 234, 212, 0.22);
+      --border-strong: rgba(56, 189, 248, 0.45);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #2dd4bf;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --ok: #34d399;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at 50% 0%, #101b33 0%, var(--bg) 62%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      user-select: none;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--warn);
+      box-shadow: 0 0 10px var(--warn);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .brand-dot.live {
+      background: var(--ok);
+      box-shadow: 0 0 12px var(--ok);
+    }
+    .brand-dot.error {
+      background: var(--danger);
+      box-shadow: 0 0 12px var(--danger);
+    }
+
+    .brand h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .brand span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .pill.ok { color: var(--ok); border-color: rgba(52, 211, 153, 0.4); }
+    .pill.accent { color: var(--accent); border-color: rgba(56, 189, 248, 0.45); }
+
+    button.btn {
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button.btn:hover {
+      border-color: var(--accent);
+      color: #fff;
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 640 / 352;
+      background: #03060c;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+      cursor: grab;
+    }
+    .viewport-wrap.dragging { cursor: grabbing; }
+
+    #worldCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: auto;
+    }
+
+    /* Top-right AI Infra Telemetry HUD */
+    .telemetry-hud {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 264px;
+      background: rgba(7, 11, 20, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 12px 14px;
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+    }
+
+    .hud-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .hud-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .hud-graph-badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .hud-graph-badge.on {
+      background: rgba(52, 211, 153, 0.2);
+      color: var(--ok);
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      row-gap: 5px;
+      column-gap: 8px;
+      font-size: 12px;
+    }
+    .hud-label { color: var(--muted); }
+    .hud-val {
+      color: #f8fafc;
+      font-weight: 700;
+      text-align: right;
+    }
+    .hud-val.fps {
+      color: var(--accent-2);
+      font-size: 15px;
+    }
+    .hud-stage {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 11px;
+      color: var(--accent);
+      word-break: break-all;
+    }
+
+    /* Bottom-left drag hint */
+    .viewport-hint {
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      font-size: 11px;
+      color: rgba(226, 232, 240, 0.78);
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 5px 10px;
+      border-radius: 8px;
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+    }
+
+    /* Interactive Controls Panel */
+    .controls-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .control-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .key-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 40px);
+      grid-template-rows: repeat(2, 36px);
+      gap: 5px;
+    }
+
+    .key-cap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #131c31;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-bottom-width: 3px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: transform 0.07s ease, background 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease;
+    }
+    .key-cap.empty {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .key-cap.active {
+      background: rgba(56, 189, 248, 0.26);
+      border-color: var(--accent);
+      color: #ffffff;
+      transform: translateY(1px);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+    }
+
+    .vector-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 195px;
+      padding: 8px 12px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 9px;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 12px;
+    }
+    .vector-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+    }
+    .vector-row span:last-child {
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <div id="statusDot" class="brand-dot"></div>
+        <div>
+          <h1>StaticWorldEngine</h1>
+          <span id="statusText">Connecting to WebSocket stream...</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="modePill" class="pill accent">INIT</span>
+        <span id="resPill" class="pill">640x352</span>
+        <button id="resetBtn" class="btn" title="Reset Ring KV Cache & Session (R)">Reset World (R)</button>
+        <button id="reconnectBtn" class="btn">Reconnect</button>
+      </div>
+    </div>
+
+    <div id="viewportWrap" class="viewport-wrap">
+      <canvas id="worldCanvas" width="640" height="352"></canvas>
+
+      <div class="viewport-hint">
+        Hold <b>W A S D</b> to move &middot; <b>Drag Canvas</b> or <b>Arrow Keys</b> to look
+      </div>
+
+      <div class="telemetry-hud">
+        <div class="hud-header">
+          <span class="hud-title">AI Infra Telemetry</span>
+          <span id="hudGraphBadge" class="hud-graph-badge">GRAPH OFF</span>
+        </div>
+        <div class="hud-grid">
+          <span class="hud-label">Engine FPS</span>
+          <span id="hudFps" class="hud-val fps">--</span>
+
+          <span class="hud-label">Chunk Latency</span>
+          <span id="hudChunkMs" class="hud-val">-- ms</span>
+
+          <span class="hud-label">DiT / VAE / KV</span>
+          <span id="hudBreakdown" class="hud-val">--</span>
+
+          <span class="hud-label">Peak VRAM</span>
+          <span id="hudVram" class="hud-val">-- GB</span>
+
+          <span class="hud-label">Chunk / Frame</span>
+          <span id="hudCounter" class="hud-val">#0 / 0</span>
+        </div>
+        <div id="hudStage" class="hud-stage">STAGE: --</div>
+      </div>
+    </div>
+
+    <div class="controls-panel">
+      <div class="control-group">
+        <div>
+          <div class="control-label">Movement (WASD)</div>
+          <div class="key-pad">
+            <div class="key-cap empty"></div>
+            <div class="key-cap" data-key="w">W</div>
+            <div class="key-cap empty"></div>
+            <div class="key-cap" data-key="a">A</div>
+            <div class="key-cap" data-key="s">S</div>
+            <div class="key-cap" data-key="d">D</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="control-label">Camera (Arrows / Drag)</div>
+          <div class="key-pad">
+            <div class="key-cap empty"></div>
+            <div class="key-cap" data-arrow="up">&uarr;</div>
+            <div class="key-cap empty"></div>
+            <div class="key-cap" data-arrow="left">&larr;</div>
+            <div class="key-cap" data-arrow="down">&darr;</div>
+            <div class="key-cap" data-arrow="right">&rarr;</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vector-box">
+        <div class="vector-row">
+          <span>Active Keys</span>
+          <span id="vecKeys">IDLE</span>
+        </div>
+        <div class="vector-row">
+          <span>Look Delta (dx, dy)</span>
+          <span id="vecLook">+0.00, +0.00</span>
+        </div>
+        <div class="vector-row">
+          <span>Client Render FPS</span>
+          <span id="vecClientFps">--</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("worldCanvas");
+      const ctx = canvas.getContext("2d");
+      const viewportWrap = document.getElementById("viewportWrap");
+
+      const statusDot = document.getElementById("statusDot");
+      const statusText = document.getElementById("statusText");
+      const modePill = document.getElementById("modePill");
+      const resPill = document.getElementById("resPill");
+      const hudGraphBadge = document.getElementById("hudGraphBadge");
+      const hudFps = document.getElementById("hudFps");
+      const hudChunkMs = document.getElementById("hudChunkMs");
+      const hudBreakdown = document.getElementById("hudBreakdown");
+      const hudVram = document.getElementById("hudVram");
+      const hudCounter = document.getElementById("hudCounter");
+      const hudStage = document.getElementById("hudStage");
+      const vecKeys = document.getElementById("vecKeys");
+      const vecLook = document.getElementById("vecLook");
+      const vecClientFps = document.getElementById("vecClientFps");
+
+      const state = {
+        w: false, a: false, s: false, d: false,
+        arrowUp: false, arrowDown: false, arrowLeft: false, arrowRight: false,
+        dragDx: 0.0, dragDy: 0.0,
+      };
+
+      let ws = null;
+      let dragging = false;
+      let lastX = 0;
+      let lastY = 0;
+      let renderFrames = 0;
+      let lastFpsTs = performance.now();
+      let targetFps = 22.0;
+      let lastDrawTs = 0;
+      const MAX_QUEUE_FRAMES = 36;
+      const frameQueue = [];
+      let decodeChain = Promise.resolve();
+      const textDecoder = new TextDecoder("utf-8");
+
+      function computeLookVector() {
+        const arrowDx = (state.arrowRight ? 0.45 : 0.0) - (state.arrowLeft ? 0.45 : 0.0);
+        const arrowDy = (state.arrowDown ? 0.45 : 0.0) - (state.arrowUp ? 0.45 : 0.0);
+        const dx = Math.max(-1.0, Math.min(1.0, arrowDx + state.dragDx));
+        const dy = Math.max(-1.0, Math.min(1.0, arrowDy + state.dragDy));
+        return { dx, dy };
+      }
+
+      function syncKeyHighlights() {
+        document.querySelectorAll(".key-cap[data-key]").forEach((el) => {
+          el.classList.toggle("active", Boolean(state[el.dataset.key]));
+        });
+        const arrowMap = {
+          up: state.arrowUp,
+          down: state.arrowDown,
+          left: state.arrowLeft,
+          right: state.arrowRight,
+        };
+        document.querySelectorAll(".key-cap[data-arrow]").forEach((el) => {
+          el.classList.toggle("active", Boolean(arrowMap[el.dataset.arrow]));
+        });
+
+        const pressed = ["w", "a", "s", "d"].filter((k) => state[k]).map((k) => k.toUpperCase());
+        vecKeys.textContent = pressed.length ? pressed.join(" + ") : "IDLE";
+        const { dx, dy } = computeLookVector();
+        vecLook.textContent = `${dx >= 0 ? "+" : ""}${dx.toFixed(2)}, ${dy >= 0 ? "+" : ""}${dy.toFixed(2)}`;
+      }
+
+      function sendActionPacket() {
+        if (!ws || ws.readyState !== WebSocket.OPEN) return;
+        const { dx, dy } = computeLookVector();
+        ws.send(JSON.stringify({
+          w: state.w,
+          a: state.a,
+          s: state.s,
+          d: state.d,
+          dx: Number(dx.toFixed(4)),
+          dy: Number(dy.toFixed(4)),
+        }));
+        // Consume drag impulse smoothly after dispatch
+        state.dragDx *= 0.25;
+        state.dragDy *= 0.25;
+        if (Math.abs(state.dragDx) < 0.005) state.dragDx = 0;
+        if (Math.abs(state.dragDy) < 0.005) state.dragDy = 0;
+        syncKeyHighlights();
+      }
+
+      function clearFrameQueue() {
+        while (frameQueue.length > 0) {
+          const item = frameQueue.shift();
+          try { item.bitmap.close(); } catch (_) {}
+        }
+      }
+
+      function sendReset() {
+        clearFrameQueue();
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: "reset" }));
+        }
+      }
+
+      function enqueueJpegBytes(jpegUint8, meta) {
+        const copy = new Uint8Array(jpegUint8.byteLength);
+        copy.set(jpegUint8);
+        decodeChain = decodeChain.then(async () => {
+          try {
+            const blob = new Blob([copy], { type: "image/jpeg" });
+            const bitmap = await createImageBitmap(blob);
+            while (frameQueue.length >= MAX_QUEUE_FRAMES) {
+              const dropped = frameQueue.shift();
+              try { dropped.bitmap.close(); } catch (_) {}
+            }
+            frameQueue.push({ bitmap, meta });
+          } catch (err) {
+            console.error("Frame decode error:", err);
+          }
+        });
+      }
+
+      function pacingLoop(now) {
+        if (frameQueue.length > 0) {
+          const clampedFps = Math.max(12.0, Math.min(30.0, targetFps));
+          let intervalMs = 1000.0 / clampedFps;
+          if (frameQueue.length > 16) intervalMs *= 0.85;
+          else if (frameQueue.length < 4) intervalMs *= 1.15;
+
+          if (now - lastDrawTs >= intervalMs) {
+            lastDrawTs = (lastDrawTs === 0 || (now - lastDrawTs) > intervalMs * 2) ? now : (lastDrawTs + intervalMs);
+            const { bitmap, meta } = frameQueue.shift();
+            if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) {
+              canvas.width = bitmap.width;
+              canvas.height = bitmap.height;
+            }
+            ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+            bitmap.close();
+            if (meta) updateTelemetry(meta);
+
+            renderFrames += 1;
+            if (now - lastFpsTs >= 500) {
+              const cfps = (renderFrames * 1000) / (now - lastFpsTs);
+              vecClientFps.textContent = `${cfps.toFixed(1)} FPS`;
+              renderFrames = 0;
+              lastFpsTs = now;
+            }
+          }
+        }
+        requestAnimationFrame(pacingLoop);
+      }
+      requestAnimationFrame(pacingLoop);
+
+      function updateTelemetry(meta) {
+        if (meta.fps) targetFps = Number(meta.fps);
+        hudFps.textContent = `${Number(meta.fps ?? 0).toFixed(1)} FPS`;
+        hudChunkMs.textContent = `${Number(meta.chunk_ms ?? 0).toFixed(1)} ms`;
+        if (meta.dit_ms !== undefined && meta.vae_ms !== undefined) {
+          hudBreakdown.textContent = `${meta.dit_ms} / ${meta.vae_ms} / ${meta.kv_ms ?? 0}`;
+        }
+        hudVram.textContent = `${Number(meta.vram_gb ?? 0).toFixed(2)} GB`;
+        hudCounter.textContent = `#${meta.chunk_idx ?? 0} / ${meta.frame_idx ?? 0}`;
+        hudStage.textContent = `STAGE: ${meta.stage ?? "--"}`;
+
+        const graphOn = Boolean(meta.cuda_graph);
+        hudGraphBadge.textContent = graphOn ? "CUDA GRAPH ON" : "GRAPH OFF";
+        hudGraphBadge.classList.toggle("on", graphOn);
+
+        if (meta.mode) {
+          modePill.textContent = meta.mode === "mock" ? "MOCK CPU" : "GPU LIVE";
+          modePill.classList.toggle("ok", meta.mode !== "mock");
+        }
+        if (meta.resolution) {
+          resPill.textContent = meta.resolution;
+        }
+      }
+
+      function connect() {
+        if (ws) {
+          try { ws.close(); } catch (_) {}
+        }
+        const proto = location.protocol === "https:" ? "wss:" : "ws:";
+        const wsUrl = `${proto}//${location.host}/ws`;
+        statusDot.className = "brand-dot";
+        statusText.textContent = `Connecting to ${wsUrl}...`;
+
+        ws = new WebSocket(wsUrl);
+        ws.binaryType = "arraybuffer";
+
+        ws.onopen = () => {
+          statusDot.className = "brand-dot live";
+          statusText.textContent = "Streaming live 3-latent-frame chunks over WebSocket";
+          sendActionPacket();
+        };
+
+        ws.onmessage = (event) => {
+          if (typeof event.data === "string") {
+            const msg = JSON.parse(event.data);
+            if (msg.telemetry) updateTelemetry(msg.telemetry);
+            return;
+          }
+          const buf = event.data;
+          if (buf.byteLength < 4) return;
+          const view = new DataView(buf);
+          const headerLen = view.getUint32(0, false);
+          if (buf.byteLength < 4 + headerLen) return;
+          const headerBytes = new Uint8Array(buf, 4, headerLen);
+          const jpegBytes = new Uint8Array(buf, 4 + headerLen);
+          let meta = null;
+          try {
+            meta = JSON.parse(textDecoder.decode(headerBytes));
+            if (meta.fps) targetFps = Number(meta.fps);
+          } catch (_) {}
+          enqueueJpegBytes(jpegBytes, meta);
+        };
+
+        ws.onclose = () => {
+          clearFrameQueue();
+          statusDot.className = "brand-dot error";
+          statusText.textContent = "Stream disconnected. Click Reconnect or reload.";
+        };
+
+        ws.onerror = () => {
+          statusDot.className = "brand-dot error";
+          statusText.textContent = "WebSocket error encountered.";
+        };
+      }
+
+      // Keyboard controls (WASD + Arrows + R reset)
+      function handleKey(e, isDown) {
+        const k = e.key.toLowerCase();
+        if (["w", "a", "s", "d"].includes(k)) {
+          e.preventDefault();
+          if (state[k] !== isDown) {
+            state[k] = isDown;
+            syncKeyHighlights();
+            sendActionPacket();
+          }
+          return;
+        }
+        if (e.key === "ArrowUp") { e.preventDefault(); state.arrowUp = isDown; syncKeyHighlights(); sendActionPacket(); }
+        else if (e.key === "ArrowDown") { e.preventDefault(); state.arrowDown = isDown; syncKeyHighlights(); sendActionPacket(); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); state.arrowLeft = isDown; syncKeyHighlights(); sendActionPacket(); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); state.arrowRight = isDown; syncKeyHighlights(); sendActionPacket(); }
+        else if (k === "r" && isDown && !e.repeat) { sendReset(); }
+      }
+
+      window.addEventListener("keydown", (e) => handleKey(e, true));
+      window.addEventListener("keyup", (e) => handleKey(e, false));
+      window.addEventListener("blur", () => {
+        state.w = state.a = state.s = state.d = false;
+        state.arrowUp = state.arrowDown = state.arrowLeft = state.arrowRight = false;
+        state.dragDx = state.dragDy = 0;
+        syncKeyHighlights();
+        sendActionPacket();
+      });
+
+      // On-screen clickable key caps
+      document.querySelectorAll(".key-cap[data-key]").forEach((el) => {
+        const key = el.dataset.key;
+        const setPressed = (v) => { state[key] = v; syncKeyHighlights(); sendActionPacket(); };
+        el.addEventListener("pointerdown", () => setPressed(true));
+        el.addEventListener("pointerup", () => setPressed(false));
+        el.addEventListener("pointerleave", () => setPressed(false));
+      });
+      document.querySelectorAll(".key-cap[data-arrow]").forEach((el) => {
+        const prop = "arrow" + el.dataset.arrow.charAt(0).toUpperCase() + el.dataset.arrow.slice(1);
+        const setPressed = (v) => { state[prop] = v; syncKeyHighlights(); sendActionPacket(); };
+        el.addEventListener("pointerdown", () => setPressed(true));
+        el.addEventListener("pointerup", () => setPressed(false));
+        el.addEventListener("pointerleave", () => setPressed(false));
+      });
+
+      // Mouse drag camera look on canvas
+      viewportWrap.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        viewportWrap.classList.add("dragging");
+        viewportWrap.setPointerCapture(e.pointerId);
+      });
+      viewportWrap.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = (e.clientX - lastX) / 48.0;
+        const dy = (e.clientY - lastY) / 48.0;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        state.dragDx = Math.max(-1.0, Math.min(1.0, state.dragDx + dx));
+        state.dragDy = Math.max(-1.0, Math.min(1.0, state.dragDy + dy));
+        syncKeyHighlights();
+      });
+      const endDrag = () => {
+        dragging = false;
+        viewportWrap.classList.remove("dragging");
+      };
+      viewportWrap.addEventListener("pointerup", endDrag);
+      viewportWrap.addEventListener("pointercancel", endDrag);
+
+      document.getElementById("resetBtn").addEventListener("click", sendReset);
+      document.getElementById("reconnectBtn").addEventListener("click", connect);
+
+      // Continuous 25 Hz action heartbeat while connected
+      setInterval(() => {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          sendActionPacket();
+        }
+      }, 40);
+
+      syncKeyHighlights();
+      connect();
+    })();
+  </script>
+</body>
+</html>

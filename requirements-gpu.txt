@@ -1,0 +1,11 @@
+# Install the matching CUDA build of PyTorch and Triton for your Linux host first.
+# These are dependency names, NOT a verified GPU environment lock.
+-r requirements-mock.txt
+torch>=2.4
+triton
+einops
+diffusers
+transformers
+safetensors
+omegaconf
+# Install the dependencies of your separately checked-out Matrix-Game-2 as well.
