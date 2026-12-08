@@ -8,8 +8,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 5585,
-      "sha256": "016d12886427dfc12a5c3bb0f1a041aeed32ad3385d43e93af4cad7e274ecd6b"
+      "bytes": 6359,
+      "sha256": "fee0c533ba19d17093daa5d08ba657714644a35fbfac77a68bf4fc6453b2fa33"
     },
     {
       "path": "StaticWorldEngine/__init__.py",

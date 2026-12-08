@@ -73,8 +73,27 @@ multi-user GPU isolation.
 
 ## Benchmarks
 
-No historical private reports or images are included, and no performance number
-is claimed for this cleaned snapshot. To reproduce on an authorized GPU later,
+### Historical RTX 4090 benchmark / pre-release implementation
+
+The following results were reported in the owner's Gemini project records for
+the **pre-release implementation**, using a single RTX 4090, one stream, and
+**189 RGB frames (16 chunks)**. The private raw reports and images are not
+distributed.
+
+| Historical configuration | Throughput | Reported peak VRAM |
+| --- | ---: | ---: |
+| 3-step BF16 + original Wan VAE | 17.97 FPS | 13.46 GB |
+| 3-step BF16 + LightTAE | 28.47 FPS | 8.67 GB |
+| 3-step rowwise FP8 + LightTAE | 33.26 FPS | 7.31 GB |
+
+Relative to the first row, the final configuration reported approximately
+**1.85x throughput** and **45.7% lower peak VRAM**. These are rollout throughput
+figures, **not keypress-to-display latency**. FP8 and tiny decoders may change
+image quality; this table does not establish quality equivalence.
+
+### Reproducing the measurements
+
+To reproduce on an authorized GPU later,
 run from this repository root. The benchmark adds `--mg2_dir` to its import
 path before loading the upstream runtime:
 
